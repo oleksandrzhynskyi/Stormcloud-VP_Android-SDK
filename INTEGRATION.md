@@ -4,7 +4,7 @@ This guide is for **partner apps** integrating the SDK via the **AAR file** from
 
 You receive:
 
-- `stormcloud-android-1.0.0.aar` — compiled SDK (no source code)
+- `stormcloud-android-1.1.0.aar` — compiled SDK (no source code)
 - A **license key** from Showfer
 
 You do **not** need the Showfer Bitbucket repo or Maven.
@@ -15,14 +15,14 @@ You do **not** need the Showfer Bitbucket repo or Maven.
 
 ### Step 1 — Copy the file
 
-1. Unzip the package from Showfer (e.g. `stormcloud-android-1.0.0.zip`).
+1. Unzip the package from Showfer (e.g. `stormcloud-android-1.1.0.zip`).
 2. Copy the AAR into your app module:
 
 ```text
 your-app/
 └── app/
     └── libs/
-        └── stormcloud-android-1.0.0.aar
+        └── stormcloud-android-1.1.0.aar
 ```
 
 Create `app/libs/` if it does not exist.
@@ -40,7 +40,7 @@ android {
 
 dependencies {
     // Stormcloud SDK (local AAR)
-    implementation(files("libs/stormcloud-android-1.0.0.aar"))
+    implementation(files("libs/stormcloud-android-1.1.0.aar"))
 
     // Required — Media3 is used by the SDK (not bundled inside the AAR)
     implementation("androidx.media3:media3-exoplayer:1.4.1")
@@ -62,7 +62,7 @@ dependencies {
 
 ```groovy
 dependencies {
-    implementation files('libs/stormcloud-android-1.0.0.aar')
+    implementation files('libs/stormcloud-android-1.1.0.aar')
     implementation 'androidx.media3:media3-exoplayer:1.4.1'
     implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
     implementation 'androidx.media3:media3-ui:1.4.1'
@@ -193,6 +193,53 @@ StormcloudPlayerConfig(
 |------------|----------|
 | `"default"` | Resolve VAST tag via Showfer ads API |
 | `"adstorm"` | Direct AdStorm VAST endpoint |
+
+### Live/VOD override (optional)
+
+By default the SDK auto-detects whether the stream is live or VOD. Use `isLiveStream` to force the behaviour for edge cases:
+
+```kotlin
+StormcloudPlayerConfig(
+    src = url,
+    licenseKey = key,
+    isLiveStream = true   // force live; false = force VOD; null = auto-detect (default)
+)
+```
+
+### VMAP 1.0 (VOD declarative ad scheduling)
+
+For VOD streams with pre-roll / mid-roll / post-roll positions declared in a VMAP document:
+
+```kotlin
+StormcloudPlayerConfig(
+    src = "https://example.com/vod.m3u8",
+    licenseKey = key,
+    autoplay = true,
+    isVmap = true,
+    vmapUrl = "https://ads.example.com/vmap.xml"
+)
+```
+
+SCTE-35 detection is disabled while VMAP mode is active. The SDK fetches the VMAP document when the player becomes ready and schedules each declared break automatically.
+
+### Ad progress and remaining time
+
+```kotlin
+playerView.setListener(object : StormcloudPlayerListener {
+    override fun onAdProgress(
+        adIndex: Int,
+        adDurationMs: Long,
+        adPlayedMs: Long,
+        adRemainingMs: Long,
+        breakRemainingMs: Long
+    ) {
+        // fires every ~250ms while an ad is playing
+    }
+})
+
+// Poll anytime
+val remainingMs: Long = playerView.getAdRemainingMs()
+```
 
 ---
 

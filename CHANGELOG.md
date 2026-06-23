@@ -2,6 +2,26 @@
 
 All notable changes to the Stormcloud Android SDK are documented here.
 
+## [1.1.0] — 2026-06-23
+
+### Added
+
+- `isLiveStream`, `isVmap`, and `vmapUrl` config options
+- VMAP 1.0 declarative ad scheduling (`VmapParser`, `VmapOrchestrator`)
+- Global VAST rate limiter and no-fill circuit breaker
+- TS fragment binary SCTE-35 scan path (supplementary duration refinement)
+- `onAdProgress` listener callback and `getAdRemainingMs()` public API
+- Per-request VAST fetch watchdog (8 s timeout)
+
+### Changed
+
+- Ad badge shows `Ad 1`, `Ad 2`, … (no total pod count)
+
+### Fixed
+
+- Audio focus handoff between content and ad players on physical devices
+- ProGuard rules for Kotlin `DefaultImpls` on listener interfaces
+
 ## [1.0.0] — 2026-05-19
 
 ### Added
