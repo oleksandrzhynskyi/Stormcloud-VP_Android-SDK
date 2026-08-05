@@ -4,7 +4,7 @@ This guide is for **partner apps** integrating the SDK via the **AAR file** from
 
 You receive:
 
-- `stormcloud-android-1.1.0.aar` — compiled SDK (no source code)
+- `stormcloud-android-1.2.0.aar` — compiled SDK (no source code)
 - A **license key** from Showfer
 
 You do **not** need the Showfer Bitbucket repo or Maven.
@@ -15,14 +15,14 @@ You do **not** need the Showfer Bitbucket repo or Maven.
 
 ### Step 1 — Copy the file
 
-1. Unzip the package from Showfer (e.g. `stormcloud-android-1.1.0.zip`).
+1. Unzip the package from Showfer (e.g. `stormcloud-android-1.2.0.zip`).
 2. Copy the AAR into your app module:
 
 ```text
 your-app/
 └── app/
     └── libs/
-        └── stormcloud-android-1.1.0.aar
+        └── stormcloud-android-1.2.0.aar
 ```
 
 Create `app/libs/` if it does not exist.
@@ -40,7 +40,7 @@ android {
 
 dependencies {
     // Stormcloud SDK (local AAR)
-    implementation(files("libs/stormcloud-android-1.1.0.aar"))
+    implementation(files("libs/stormcloud-android-1.2.0.aar"))
 
     // Required — Media3 is used by the SDK (not bundled inside the AAR)
     implementation("androidx.media3:media3-exoplayer:1.4.1")
@@ -62,7 +62,7 @@ dependencies {
 
 ```groovy
 dependencies {
-    implementation files('libs/stormcloud-android-1.1.0.aar')
+    implementation files('libs/stormcloud-android-1.2.0.aar')
     implementation 'androidx.media3:media3-exoplayer:1.4.1'
     implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
     implementation 'androidx.media3:media3-ui:1.4.1'
@@ -362,7 +362,14 @@ If Media3 classes are stripped, add:
 | `controlsLayout` | `"auto"` | `"auto"` / `"live"` / `"vod"` |
 | `continueLiveStreamDuringAds` | `false` | Live under ads |
 | `vastMode` | `"adstorm"` | `"adstorm"` / `"default"` |
+| `ctvAdRequest` | `false` | PAL/CTV macros: `msid`,`an`,`rdid`,`sid`,`dth`,`pod`/`pmad`/`pmxd`, `givn` |
 | `lowLatencyMode` | `false` | Low-latency live |
+
+Also declare when using the local AAR (Maven transitives are not included):
+
+```kotlin
+implementation("com.google.android.gms:play-services-pal:22.1.0")
+```
 
 ---
 
@@ -373,6 +380,7 @@ If Media3 classes are stripped, add:
 | `ClassNotFoundException` for Media3 | Add all four `media3-*` dependencies (Section 1). |
 | Player view not found in XML | AAR synced; clean/rebuild project. |
 | No ads | Valid `licenseKey`; stream has SCTE-35; `vastMode` correct. |
+| VAST URL missing `givn` / `rdid` | Set `ctvAdRequest = true`; add `play-services-pal` + ads-identifier. |
 | License warning on screen | Set non-empty `licenseKey` in config. |
 | Duplicate class / version conflict | Align Media3 and OkHttp versions with Section 1. |
 

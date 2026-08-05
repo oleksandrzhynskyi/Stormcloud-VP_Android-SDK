@@ -2,6 +2,36 @@
 
 All notable changes to the Stormcloud Android SDK are documented here.
 
+## [1.2.0] — 2026-08-05
+
+Parity with stormcloud-vp web player **0.8.53** (`dev_pal_player`) live/ad hardening.
+
+### Added
+
+- VAST Wrapper → `VASTAdTagURI` follow (depth limit 5) with tracking merge
+- Skip audio-only and degenerate-dimension MediaFiles (avoid black-screen ads)
+- Ad stall watchdog (~4s) and black-frame skip (no video size while advancing)
+- Post-ad live resume recovery ladder (seek live → restart load → hard reload)
+- Adaptive LL-HLS: aggressive live config only when playlist exposes LL signals
+- PAL nonce (`givn`) via `play-services-pal` + CTV/device macros (`ctvAdRequest`)
+- `onScte35Detected` listener callback for cue diagnostics
+- `onAdBreakFailed(reason)` when a break cannot play ads
+
+### Changed
+
+- `lowLatencyMode` starts with stability live settings; upgrades only for LL manifests
+- Prefetch retries use a fresh correlator per request (avoids GAM empty-response caching)
+- Break start waits for in-flight prefetch instead of hard-cancelling mid-request
+
+### Fixed
+
+- VAST `correlator=[placeholder]` was appended-to instead of replaced (GAM no-fills / instant ad-break end)
+- Empty / failed breaks surface as `onAdBreakFailed(reason)` instead of a fake complete
+- Prefetch no-fills no longer trip the circuit breaker for the actual break-time fallback
+- VAST tags now match web PAL player macros: `msid`/`an`/`rdid`/`idtype`/`is_lat`/`sid`/`dth`,
+  pod params (`pod`/`pmad`/`pmnd`/`pmxd`), CTV param stripping, and PAL `givn` nonce
+  (`ctvAdRequest=true`). Stable view/stream correlators (no invented `cachebuster`).
+
 ## [1.1.0] — 2026-06-23
 
 ### Added
